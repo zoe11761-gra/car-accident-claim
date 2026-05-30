@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>草草Team－車禍求償明細（手機版）</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#0f0f13;--sf:#18181f;--sf2:#22222c;--bd:#2e2e3d;
+  --gold:#c9a84c;--goldl:#e8c97a;--goldd:rgba(201,168,76,0.18);
+  --tx:#e8e4d8;--mu:#8a8778;
+  --red:#e05252;--grn:#52c080;
+  --r:12px;--sh:0 4px 20px rgba(0,0,0,0.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{font-family:"Noto Sans TC",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.6;min-height:100vh;}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,#12121a,#0f0f13);border-top:1px solid var(--bd);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom);}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;border:none;background:transparent;color:var(--mu);font-family:"Noto Sans TC",sans-serif;cursor:pointer;transition:all .2s;gap:3px;}
+.bnav-btn.on{color:var(--gold);}
+.bnav-btn .bico{font-size:20px;line-height:1;}
+.bnav-btn .btxt{font-size:10px;font-weight:600;letter-spacing:.03em;}
+.bnav-btn.on .bico,.bnav-btn.on .btxt{color:var(--gold);}
+
+/* ── HEADER ── */
+.hdr{background:linear-gradient(135deg,#12121a,#1a1a24);border-bottom:1px solid var(--bd);padding:14px 16px;position:sticky;top:0;z-index:100;}
+.hdr-title{font-family:"Noto Serif TC",serif;font-size:15px;font-weight:700;color:var(--gold);}
+.hdr-note{font-size:10px;color:var(--mu);margin-top:2px;}
+
+/* ── BODY ── */
+.wrap{padding:16px 14px 100px;}
+
+/* ── CARD ── */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh);}
+.ctitle{font-family:"Noto Serif TC",serif;font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.1em;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bd);}
+
+/* ── FORM ── */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.fg:last-child{margin-bottom:0;}
+label{font-size:11px;font-weight:700;color:var(--mu);letter-spacing:.06em;text-transform:uppercase;}
+.req{color:var(--gold);}
+input[type=text],input[type=date],input[type=number],select,textarea{
+  background:var(--bg);border:1px solid var(--bd);border-radius:8px;color:var(--tx);
+  font-family:"Noto Sans TC",sans-serif;font-size:16px;padding:12px 14px;width:100%;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--goldd);}
+input::placeholder,textarea::placeholder{color:var(--mu);opacity:.5;}
+select option{background:#1a1a24;}
+
+/* ── ACCORDION ── */
+.asec{margin-bottom:10px;}
+.ahdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--sf2);border:1px solid var(--bd);border-radius:10px;cursor:pointer;transition:border-color .2s;gap:10px;user-select:none;-webkit-user-select:none;}
+.ahdr.op{border-radius:10px 10px 0 0;border-color:var(--gold);}
+.alft{display:flex;align-items:center;gap:10px;flex:1;}
+.anum{width:26px;height:26px;border-radius:50%;background:var(--goldd);border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.aname{font-size:14px;font-weight:600;color:var(--tx);}
+.asub{font-family:"Noto Serif TC",serif;font-size:13px;color:var(--gold);font-weight:700;white-space:nowrap;}
+.aarr{color:var(--mu);font-size:16px;transition:transform .2s;flex-shrink:0;}
+.aarr.op{transform:rotate(180deg);}
+.abdy{padding:14px;background:#14141b;border:1px solid var(--bd);border-top:none;border-radius:0 0 10px 10px;display:none;}
+.abdy.op{display:block;}
+
+/* ── SUB ROWS (mobile: stacked cards) ── */
+.srows{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
+.mrow{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:12px;}
+.mrow-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.mrow-label{font-size:12px;font-weight:700;color:var(--gold);}
+.mrow-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mrow-full{grid-column:span 2;}
+.mfield{display:flex;flex-direction:column;gap:4px;}
+.mfield label{font-size:10px;}
+
+/* ── TOTAL ── */
+.totbar{background:linear-gradient(135deg,var(--goldd),rgba(201,168,76,.04));border:1px solid var(--gold);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:10px;}
+.totlbl{font-family:"Noto Serif TC",serif;font-size:14px;font-weight:700;color:var(--gold);}
+.totamt{font-family:"Noto Serif TC",serif;font-size:24px;font-weight:700;color:var(--goldl);}
+.liab-bar{background:linear-gradient(135deg,rgba(82,192,128,.1),rgba(82,192,128,.02));border:1px solid rgba(82,192,128,.4);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:10px;}
+.liab-lbl{font-family:"Noto Serif TC",serif;font-size:12px;font-weight:700;color:var(--grn);}
+.liab-desc{font-size:10px;color:var(--mu);margin-top:2px;}
+.liab-amt{font-family:"Noto Serif TC",serif;font-size:20px;font-weight:700;color:var(--grn);white-space:nowrap;}
+
+/* ── LIAB INPUT ── */
+.liab-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;margin-top:10px;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 18px;border-radius:10px;border:none;cursor:pointer;font-family:"Noto Sans TC",sans-serif;font-size:14px;font-weight:700;transition:all .2s;white-space:nowrap;width:100%;margin-bottom:8px;}
+.btn:last-child{margin-bottom:0;}
+.bg{background:var(--gold);color:#0f0f13;}
+.bg:active{background:var(--goldl);}
+.bo{background:transparent;border:1px solid var(--gold);color:var(--gold);}
+.bo:active{background:var(--goldd);}
+.bh{background:var(--sf2);color:var(--mu);border:1px solid var(--bd);}
+.bh:active{color:var(--tx);}
+.br{background:transparent;color:var(--red);border:1px solid rgba(224,82,82,.3);}
+.br:active{background:rgba(224,82,82,.1);}
+.btn-sm{padding:8px 14px;font-size:13px;width:auto;margin-bottom:0;}
+.addbtn{margin-top:8px;}
+.del-row{background:transparent;color:var(--red);border:none;font-size:18px;cursor:pointer;padding:4px;line-height:1;}
+
+/* ── CASE LIST ── */
+.cslbl{font-size:11px;font-weight:700;color:var(--mu);letter-spacing:.1em;text-transform:uppercase;padding:8px 0 6px;border-bottom:1px solid var(--bd);margin-bottom:10px;}
+.clist{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.citem{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;}
+.cname{font-size:15px;font-weight:700;color:var(--tx);margin-bottom:4px;}
+.cmeta{font-size:11px;color:var(--mu);margin-bottom:12px;display:flex;flex-direction:column;gap:2px;}
+.cbadge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;vertical-align:middle;margin-left:6px;}
+.bopen{background:rgba(82,192,128,.12);border:1px solid var(--grn);color:var(--grn);}
+.bclosed{background:rgba(138,135,120,.1);border:1px solid var(--mu);color:var(--mu);}
+.cacts{display:flex;gap:8px;}
+.cacts .btn{margin-bottom:0;}
+.empty{text-align:center;padding:32px 20px;color:var(--mu);font-size:13px;}
+.emico{font-size:40px;margin-bottom:10px;opacity:.4;}
+
+/* ── PREVIEW ── */
+.prev-ctrl{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.a4{background:#fff;color:#111;width:100%;margin:0 auto;box-shadow:0 6px 30px rgba(0,0,0,.6);border-radius:4px;overflow-x:auto;}
+.ppg{padding:20px 16px;font-size:11px;color:#111;font-family:"Noto Sans TC",sans-serif;min-width:340px;}
+.ptblk{text-align:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:10px;}
+.ptit{font-family:"Noto Serif TC",serif;font-size:16px;font-weight:700;letter-spacing:.06em;color:#111;margin-bottom:3px;}
+.pmetas{display:flex;justify-content:center;gap:14px;font-size:10px;color:#444;flex-wrap:wrap;margin-top:4px;}
+.pmeta{display:flex;gap:3px;}.pmeta b{font-weight:600;color:#222;}
+.ptbl{width:100%;border-collapse:collapse;font-size:10px;}
+.ptbl th{background:#1a1a2e;color:#fff;padding:6px 7px;text-align:center;font-weight:700;white-space:nowrap;}
+.ptbl td{padding:5px 7px;border:1px solid #ccc;vertical-align:middle;line-height:1.5;}
+.ptbl tr:nth-child(even) td{background:#f9f9f9;}
+.ptbl .pcat td{background:#e8e0cc!important;font-weight:700;color:#222;}
+.ptbl .pcat td:first-child{text-align:center;}
+.ptbl .psub td{font-size:9.5px;color:#333;}
+.ptbl .psub td:first-child{text-align:center;color:#777;}
+.ptbl .ptot td{background:#1a1a2e!important;color:#fff!important;font-weight:700;}
+.pdt{width:64px;text-align:center!important;}
+.pac{width:100px;text-align:right;font-family:monospace;white-space:nowrap;}
+.pntc{width:80px;}
+.ptbl tbody tr{page-break-inside:avoid;}
+.pcg{page-break-inside:avoid;}
+.pfoot{margin-top:16px;border-top:1px solid #ccc;padding-top:10px;font-size:9.5px;color:#666;}
+
+/* ── HINT ── */
+.hint{font-size:11px;color:var(--mu);margin-top:3px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--grn);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:700;box-shadow:var(--sh);z-index:999;opacity:0;transition:all .3s;white-space:nowrap;}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast.terr{background:var(--red);}
+
+@media print{
+  .hdr,.bnav,.prev-ctrl{display:none!important;}
+  .a4{box-shadow:none;}
+  body{background:#fff;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-title">⚖ 草草Team－車禍求償明細</div>
+  <div class="hdr-note">🔒 所有資料僅單機儲存，無法跨裝置使用，請安心使用</div>
+</div>
+
+<div class="wrap">
+
+<!-- CASES PAGE -->
+<div id="pg-cases" style="display:none;">
+  <div class="card">
+    <div class="ctitle">📁 案件管理</div>
+    <button class="btn bg" onclick="newCase()" style="margin-bottom:14px;">＋ 新建案件</button>
+    <div id="cases-inner">
+      <div class="empty"><div class="emico">📂</div>尚無案件</div>
+    </div>
+  </div>
+</div>
+
+<!-- INPUT PAGE -->
+<div id="pg-input">
+
+  <!-- 基本資訊 -->
+  <div class="card">
+    <div class="ctitle">📋 基本資訊</div>
+    <div class="fg">
+      <label>受害人姓名 <span class="req">*</span></label>
+      <input type="text" id="f-name" placeholder="王小明" oninput="onI()">
+    </div>
+    <div class="fg">
+      <label>車牌號碼</label>
+      <input type="text" id="f-plate" placeholder="ABC-1234" oninput="onI()">
+    </div>
+    <div class="fg">
+      <label>事故日期 <span class="req">*</span></label>
+      <input type="date" id="f-date" oninput="onI()">
+    </div>
+  </div>
+
+  <!-- 求償項目 -->
+  <div class="card">
+    <div class="ctitle">💰 求償項目明細</div>
+
+    <!-- 1 醫療 -->
+    <div class="asec">
+      <div class="ahdr op" id="h1" onclick="togA(1)">
+        <div class="alft"><div class="anum">1</div><div class="aname">醫療費用</div></div>
+        <span class="asub" id="s1">NT$ 0</span><span class="aarr op">▼</span>
+      </div>
+      <div class="abdy op" id="b1">
+        <div class="srows" id="med-r"></div>
+        <button class="btn bo btn-sm addbtn" onclick="addM()">＋ 新增就醫記錄</button>
+      </div>
+    </div>
+
+    <!-- 2 護送 -->
+    <div class="asec">
+      <div class="ahdr" id="h2" onclick="togA(2)">
+        <div class="alft"><div class="anum">2</div><div class="aname">護送費用（救護車、計程車費）</div></div>
+        <span class="asub" id="s2">NT$ 0</span><span class="aarr">▼</span>
+      </div>
+      <div class="abdy" id="b2">
+        <div class="srows" id="esc-r"></div>
+        <button class="btn bo btn-sm addbtn" onclick="addE()">＋ 新增護送記錄</button>
+      </div>
+    </div>
+
+    <!-- 3 看護 -->
+    <div class="asec">
+      <div class="ahdr" id="h3" onclick="togA(3)">
+        <div class="alft"><div class="anum">3</div><div class="aname">看護費用</div></div>
+        <span class="asub" id="s3">NT$ 0</span><span class="aarr">▼</span>
+      </div>
+      <div class="abdy" id="b3">
+        <div class="srows" id="nur-r"></div>
+        <button class="btn bo btn-sm addbtn" onclick="addN()">＋ 新增看護記錄</button>
+      </div>
+    </div>
+
+    <!-- 4 輔助 -->
+    <div class="asec">
+      <div class="ahdr" id="h4" onclick="togA(4)">
+        <div class="alft"><div class="anum">4</div><div class="aname">輔助用具</div></div>
+        <span class="asub" id="s4">NT$ 0</span><span class="aarr">▼</span>
+      </div>
+      <div class="abdy" id="b4">
+        <div class="srows" id="ast-r"></div>
+        <button class="btn bo btn-sm addbtn" onclick="addA()">＋ 新增輔助用具</button>
+      </div>
+    </div>
+
+    <!-- 5 工作 -->
+    <div class="asec">
+      <div class="ahdr" id="h5" onclick="togA(5)">
+        <div class="alft"><div class="anum">5</div><div class="aname">未能工作請求</div></div>
+        <span class="asub" id="s5">NT$ 0</span><span class="aarr">▼</span>
+      </div>
+      <div class="abdy" id="b5">
+        <div class="fg"><label>職業／職位</label><input type="text" id="f5j" placeholder="業務員" oninput="calc()"></div>
+        <div class="fg"><label>月收入（元）</label><input type="number" id="f5m" min="0" placeholder="50000" oninput="calc()"></div>
+        <div class="fg"><label>無法工作天數</label><input type="number" id="f5d" min="0" placeholder="30" oninput="calc()"></div>
+        <div class="fg"><label>請求金額（元）</label><input type="number" id="f5a" min="0" placeholder="0" oninput="calc()"></div>
+        <div class="fg"><label>備註</label><input type="text" id="f5n" placeholder="（選填）" oninput="calc()"></div>
+        <p class="hint" id="f5h"></p>
+      </div>
+    </div>
+
+    <!-- 6 財損 -->
+    <div class="asec">
+      <div class="ahdr" id="h6" onclick="togA(6)">
+        <div class="alft"><div class="anum">6</div><div class="aname">財損求償</div></div>
+        <span class="asub" id="s6">NT$ 0</span><span class="aarr">▼</span>
+      </div>
+      <div class="abdy" id="b6">
+        <div class="srows" id="prop-r"></div>
+        <button class="btn bo btn-sm addbtn" onclick="addP()">＋ 新增財損項目</button>
+      </div>
+    </div>
+
+    <!-- 7 勞動力 -->
+    <div class="asec">
+      <div class="ahdr" id="h7" onclick="togA(7)">
+        <div class="alft"><div class="anum">7</div><div class="aname">勞動力減損求償</div></div>
+        <span class="asub" id="s7">NT$ 0</span><span class="aarr">▼</span>
+      </div>
+      <div class="abdy" id="b7">
+        <div class="fg"><label>減損比例（%）</label><input type="number" id="f7p" min="0" max="100" placeholder="20" oninput="calc()"></div>
+        <div class="fg"><label>計算基礎</label><input type="text" id="f7b" placeholder="依霍夫曼公式" oninput="calc()"></div>
+        <div class="fg"><label>請求金額（元）</label><input type="number" id="f7a" min="0" placeholder="0" oninput="calc()"></div>
+        <div class="fg"><label>備註</label><input type="text" id="f7n" placeholder="（選填）" oninput="calc()"></div>
+      </div>
+    </div>
+
+    <!-- 8 精神 -->
+    <div class="asec">
+      <div class="ahdr" id="h8" onclick="togA(8)">
+        <div class="alft"><div class="anum">8</div><div class="aname">精神慰撫請求</div></div>
+        <span class="asub" id="s8">NT$ 0</span><span class="aarr">▼</span>
+      </div>
+      <div class="abdy" id="b8">
+        <div class="fg"><label>說明內容</label><input type="text" id="f8d" placeholder="精神痛苦、生活品質下降等" oninput="calc()"></div>
+        <div class="fg"><label>請求金額（元）</label><input type="number" id="f8a" min="0" placeholder="0" oninput="calc()"></div>
+        <div class="fg"><label>備註</label><input type="text" id="f8n" placeholder="（選填）" oninput="calc()"></div>
+      </div>
+    </div>
+
+  </div><!-- /claims card -->
+
+  <!-- 總計 -->
+  <div class="totbar">
+    <div class="totlbl">📊 求償總金額</div>
+    <div class="totamt" id="grand">NT$ 0</div>
+  </div>
+  <div class="liab-bar" id="liab-bar" style="display:none;">
+    <div>
+      <div class="liab-lbl">⚖ 可請求金額</div>
+      <div class="liab-desc" id="liab-desc"></div>
+    </div>
+    <div class="liab-amt" id="liab-amt">NT$ 0</div>
+  </div>
+
+  <!-- 責任比例 -->
+  <div class="liab-card">
+    <div class="fg">
+      <label>對方責任比例（%）</label>
+      <input type="number" id="f-liab" min="0" max="100" placeholder="例：70（留空則不顯示）" oninput="calc()">
+    </div>
+  </div>
+
+  <!-- 操作 -->
+  <div style="margin-top:12px;">
+    <button class="btn bg" onclick="goPrev()">👁 預覽求償明細</button>
+    <button class="btn bo" onclick="saveCase()">💾 儲存案件</button>
+    <button class="btn br" onclick="confirmClear()">🗑 清除資料</button>
+  </div>
+
+</div><!-- /#pg-input -->
+
+<!-- PREVIEW PAGE -->
+<div id="pg-preview" style="display:none;">
+  <div class="prev-ctrl">
+    <button class="btn bh" onclick="showTab('input')">← 返回編輯</button>
+    <button class="btn bg" onclick="dlPDF()">⬇ 下載 PDF</button>
+  </div>
+  <div class="a4" id="pdf-wrap">
+    <div class="ppg" id="pdf-inner"><p style="color:#999;text-align:center;padding:30px 0;">請先填寫資料再預覽</p></div>
+  </div>
+</div>
+
+</div><!-- /.wrap -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button class="bnav-btn" id="tb-cases" onclick="showTab('cases')">
+    <span class="bico">📁</span><span class="btxt">案件管理</span>
+  </button>
+  <button class="bnav-btn on" id="tb-input" onclick="showTab('input')">
+    <span class="bico">✏️</span><span class="btxt">輸入資料</span>
+  </button>
+  <button class="bnav-btn" id="tb-preview" onclick="showTab('preview')">
+    <span class="bico">👁</span><span class="btxt">預覽下載</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var CK='cca_mob_v1', CU='cca_mob_cur_v1';
+var curId=null;
+var mR=[],eR=[],nR=[],aR=[],pR=[];
+var rid=0;
+function uid(){ rid++; return 'r'+rid; }
+
+// ── TABS ──
+function showTab(t){
+  ['cases','input','preview'].forEach(function(x){
+    var pg=document.getElementById('pg-'+x);
+    var tb=document.getElementById('tb-'+x);
+    if(pg) pg.style.display=(x===t)?'':'none';
+    if(tb){ if(x===t) tb.classList.add('on'); else tb.classList.remove('on'); }
+  });
+  if(t==='cases') renderCases();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goPrev(){ buildPreview(); showTab('preview'); }
+
+// ── ACCORDION ──
+function togA(n){
+  var h=document.getElementById('h'+n),b=document.getElementById('b'+n),a=h.querySelector('.aarr');
+  var op=b.classList.contains('op');
+  if(op){ b.classList.remove('op');h.classList.remove('op');a.classList.remove('op'); }
+  else{ b.classList.add('op');h.classList.add('op');a.classList.add('op'); }
+}
+
+// ── HELPERS ──
+function gn(id){ var e=document.getElementById(id); return e?(parseFloat(e.value)||0):0; }
+function gv(id){ var e=document.getElementById(id); return e?e.value.trim():''; }
+function sv(id,v){ var e=document.getElementById(id); if(e&&v!=null) e.value=v; }
+function makeEl(tag,cls,html){ var d=document.createElement(tag);d.className=cls;d.innerHTML=html;return d; }
+
+// ── ROW BUILDERS (mobile card style) ──
+function addM(d){
+  d=d||{};
+  var id=uid(); mR.push(id);
+  var card=makeEl('div','mrow','');
+  card.id='rw-'+id;
+  card.innerHTML=
+    '<div class="mrow-header"><span class="mrow-label">就醫記錄 #'+mR.length+'</span><button class="del-row" onclick="delR(\'rw-'+id+'\',\''+id+'\',\'m\')">✕</button></div>'
+    +'<div class="mrow-grid">'
+    +'<div class="mfield"><label>就醫日期</label><input type="date" id="md-'+id+'" value="'+(d.date||'')+'" oninput="calc()"></div>'
+    +'<div class="mfield"><label>實繳金額（元）</label><input type="number" id="ma-'+id+'" value="'+(d.amt||'')+'" min="0" placeholder="0" oninput="calc()"></div>'
+    +'<div class="mfield mrow-full"><label>醫療院所</label><input type="text" id="mm-'+id+'" value="'+(d.desc||'')+'" placeholder="台大醫院…" oninput="calc()"></div>'
+    +'<div class="mfield mrow-full"><label>備註</label><input type="text" id="mn-'+id+'" value="'+(d.note||'')+'" placeholder="（選填）" oninput="calc()"></div>'
+    +'</div>';
+  document.getElementById('med-r').appendChild(card);
+  calc();
+}
+function addE(d){
+  d=d||{};
+  var id=uid(); eR.push(id);
+  var t=d.type||'計程車';
+  var card=makeEl('div','mrow','');
+  card.id='rw-'+id;
+  card.innerHTML=
+    '<div class="mrow-header"><span class="mrow-label">護送記錄 #'+eR.length+'</span><button class="del-row" onclick="delR(\'rw-'+id+'\',\''+id+'\',\'e\')">✕</button></div>'
+    +'<div class="mrow-grid">'
+    +'<div class="mfield"><label>日期</label><input type="date" id="ed-'+id+'" value="'+(d.date||'')+'" oninput="calc()"></div>'
+    +'<div class="mfield"><label>類型</label><select id="et-'+id+'" oninput="calc()"><option value="計程車"'+(t==='計程車'?' selected':'')+'>計程車</option><option value="救護車"'+(t==='救護車'?' selected':'')+'>救護車</option><option value="其他"'+(t==='其他'?' selected':'')+'>其他</option></select></div>'
+    +'<div class="mfield"><label>金額（元）</label><input type="number" id="ea-'+id+'" value="'+(d.amt||'')+'" min="0" placeholder="0" oninput="calc()"></div>'
+    +'<div class="mfield"><label>備註</label><input type="text" id="en-'+id+'" value="'+(d.note||'')+'" placeholder="（選填）" oninput="calc()"></div>'
+    +'</div>';
+  document.getElementById('esc-r').appendChild(card);
+  calc();
+}
+function addN(d){
+  d=d||{};
+  var id=uid(); nR.push(id);
+  var card=makeEl('div','mrow','');
+  card.id='rw-'+id;
+  card.innerHTML=
+    '<div class="mrow-header"><span class="mrow-label">看護記錄 #'+nR.length+'</span><button class="del-row" onclick="delR(\'rw-'+id+'\',\''+id+'\',\'n\')">✕</button></div>'
+    +'<div class="mrow-grid">'
+    +'<div class="mfield"><label>日期</label><input type="date" id="nd-'+id+'" value="'+(d.date||'')+'" oninput="calc()"></div>'
+    +'<div class="mfield"><label>金額（元）</label><input type="number" id="na-'+id+'" value="'+(d.amt||'')+'" min="0" placeholder="0" oninput="calc()"></div>'
+    +'<div class="mfield mrow-full"><label>看護說明</label><input type="text" id="nm-'+id+'" value="'+(d.desc||'')+'" placeholder="專業／家屬看護" oninput="calc()"></div>'
+    +'<div class="mfield mrow-full"><label>備註</label><input type="text" id="nn-'+id+'" value="'+(d.note||'')+'" placeholder="（選填）" oninput="calc()"></div>'
+    +'</div>';
+  document.getElementById('nur-r').appendChild(card);
+  calc();
+}
+function addA(d){
+  d=d||{};
+  var id=uid(); aR.push(id);
+  var card=makeEl('div','mrow','');
+  card.id='rw-'+id;
+  card.innerHTML=
+    '<div class="mrow-header"><span class="mrow-label">輔助用具 #'+aR.length+'</span><button class="del-row" onclick="delR(\'rw-'+id+'\',\''+id+'\',\'a\')">✕</button></div>'
+    +'<div class="mrow-grid">'
+    +'<div class="mfield"><label>購買日期</label><input type="date" id="ad-'+id+'" value="'+(d.date||'')+'" oninput="calc()"></div>'
+    +'<div class="mfield"><label>金額（元）</label><input type="number" id="aa-'+id+'" value="'+(d.amt||'')+'" min="0" placeholder="0" oninput="calc()"></div>'
+    +'<div class="mfield mrow-full"><label>用具名稱</label><input type="text" id="am-'+id+'" value="'+(d.desc||'')+'" placeholder="輪椅、拐杖…" oninput="calc()"></div>'
+    +'<div class="mfield mrow-full"><label>備註</label><input type="text" id="an-'+id+'" value="'+(d.note||'')+'" placeholder="（選填）" oninput="calc()"></div>'
+    +'</div>';
+  document.getElementById('ast-r').appendChild(card);
+  calc();
+}
+function addP(d){
+  d=d||{};
+  var id=uid(); pR.push(id);
+  var card=makeEl('div','mrow','');
+  card.id='rw-'+id;
+  card.innerHTML=
+    '<div class="mrow-header"><span class="mrow-label">財損項目 #'+pR.length+'</span><button class="del-row" onclick="delR(\'rw-'+id+'\',\''+id+'\',\'p\')">✕</button></div>'
+    +'<div class="mrow-grid">'
+    +'<div class="mfield"><label>日期</label><input type="date" id="pd-'+id+'" value="'+(d.date||'')+'" oninput="calc()"></div>'
+    +'<div class="mfield"><label>金額（元）</label><input type="number" id="pa-'+id+'" value="'+(d.amt||'')+'" min="0" placeholder="0" oninput="calc()"></div>'
+    +'<div class="mfield mrow-full"><label>財損說明</label><input type="text" id="pm-'+id+'" value="'+(d.desc||'')+'" placeholder="機車修繕…" oninput="calc()"></div>'
+    +'<div class="mfield mrow-full"><label>備註</label><input type="text" id="pn-'+id+'" value="'+(d.note||'')+'" placeholder="（選填）" oninput="calc()"></div>'
+    +'</div>';
+  document.getElementById('prop-r').appendChild(card);
+  calc();
+}
+function delR(eid,id,t){
+  var el=document.getElementById(eid); if(el) el.remove();
+  if(t==='m') mR=mR.filter(function(x){return x!==id;});
+  else if(t==='e') eR=eR.filter(function(x){return x!==id;});
+  else if(t==='n') nR=nR.filter(function(x){return x!==id;});
+  else if(t==='a') aR=aR.filter(function(x){return x!==id;});
+  else if(t==='p') pR=pR.filter(function(x){return x!==id;});
+  calc();
+}
+
+// ── CALC ──
+function sum(arr,pre){ return arr.reduce(function(a,id){return a+gn(pre+id);},0); }
+function calc(){
+  var s1=sum(mR,'ma-'),s2=sum(eR,'ea-'),s3=sum(nR,'na-'),s4=sum(aR,'aa-');
+  var mo=gn('f5m'),dy=gn('f5d');
+  var fh=document.getElementById('f5h');
+  if(fh) fh.textContent=(mo>0&&dy>0)?'試算：'+mo.toLocaleString()+'÷30×'+dy+'='+Math.round(mo/30*dy).toLocaleString()+'元':'';
+  var s5=gn('f5a'),s6=sum(pR,'pa-'),s7=gn('f7a'),s8=gn('f8a');
+  [s1,s2,s3,s4,s5,s6,s7,s8].forEach(function(v,i){
+    var el=document.getElementById('s'+(i+1)); if(el) el.textContent='NT$ '+v.toLocaleString();
+  });
+  var g=s1+s2+s3+s4+s5+s6+s7+s8;
+  var ge=document.getElementById('grand'); if(ge) ge.textContent='NT$ '+g.toLocaleString();
+  var lp=gn('f-liab'),lb=document.getElementById('liab-bar');
+  if(lb){
+    if(lp>0&&lp<100){
+      var cl=Math.round(g*lp/100);
+      lb.style.display='flex';
+      document.getElementById('liab-amt').textContent='NT$ '+cl.toLocaleString();
+      document.getElementById('liab-desc').textContent='NT$ '+g.toLocaleString()+' × '+lp+'% = 可請求金額';
+    } else lb.style.display='none';
+  }
+}
+function onI(){ calc(); autoSave(); }
+
+// ── COLLECT / LOAD ──
+function collect(){
+  return{
+    name:gv('f-name'),plate:gv('f-plate'),date:gv('f-date'),liab:gv('f-liab'),
+    med:mR.map(function(id){return{date:gv('md-'+id),desc:gv('mm-'+id),amt:gv('ma-'+id),note:gv('mn-'+id)};}),
+    esc:eR.map(function(id){return{date:gv('ed-'+id),type:gv('et-'+id),amt:gv('ea-'+id),note:gv('en-'+id)};}),
+    nur:nR.map(function(id){return{date:gv('nd-'+id),desc:gv('nm-'+id),amt:gv('na-'+id),note:gv('nn-'+id)};}),
+    ast:aR.map(function(id){return{date:gv('ad-'+id),desc:gv('am-'+id),amt:gv('aa-'+id),note:gv('an-'+id)};}),
+    prop:pR.map(function(id){return{date:gv('pd-'+id),desc:gv('pm-'+id),amt:gv('pa-'+id),note:gv('pn-'+id)};}),
+    f5j:gv('f5j'),f5m:gv('f5m'),f5d:gv('f5d'),f5a:gv('f5a'),f5n:gv('f5n'),
+    f7p:gv('f7p'),f7b:gv('f7b'),f7a:gv('f7a'),f7n:gv('f7n'),
+    f8d:gv('f8d'),f8a:gv('f8a'),f8n:gv('f8n')
+  };
+}
+function clearForm(){
+  ['f-name','f-plate','f-date','f-liab','f5j','f5m','f5d','f5a','f5n','f7p','f7b','f7a','f7n','f8d','f8a','f8n']
+    .forEach(function(id){ sv(id,''); });
+  ['med-r','esc-r','nur-r','ast-r','prop-r'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.innerHTML='';
+  });
+  mR=[];eR=[];nR=[];aR=[];pR=[];
+  calc();
+}
+function loadForm(d){
+  if(!d) return;
+  clearForm();
+  sv('f-name',d.name);sv('f-plate',d.plate);sv('f-date',d.date);sv('f-liab',d.liab);
+  (d.med||[]).forEach(function(r){addM(r);});
+  (d.esc||[]).forEach(function(r){addE(r);});
+  (d.nur||[]).forEach(function(r){addN(r);});
+  (d.ast||[]).forEach(function(r){addA(r);});
+  (d.prop||[]).forEach(function(r){addP(r);});
+  ['f5j','f5m','f5d','f5a','f5n','f7p','f7b','f7a','f7n','f8d','f8a','f8n']
+    .forEach(function(id){ sv(id,d[id]||''); });
+  calc();
+}
+
+// ── CASE MANAGEMENT ──
+function getCases(){ try{ return JSON.parse(localStorage.getItem(CK)||'{}'); }catch(e){ return {}; } }
+function putCases(c){ localStorage.setItem(CK,JSON.stringify(c)); }
+function fmtDT(iso){ if(!iso) return '—'; var d=new Date(iso); return d.toLocaleDateString('zh-TW')+' '+d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}); }
+
+function newCase(){
+  curId=null; localStorage.removeItem(CU); clearForm();
+  showTab('input'); toast('📝 新案件已建立，填寫後請儲存');
+}
+function saveCase(){
+  var d=collect(); var label=d.name||'未命名案件'; var now=new Date().toISOString();
+  var cases=getCases();
+  if(!curId){ curId='m'+Date.now(); cases[curId]={id:curId,name:label,createdAt:now,updatedAt:now,closed:false,data:d}; }
+  else{ cases[curId].name=label; cases[curId].updatedAt=now; cases[curId].data=d; }
+  putCases(cases); localStorage.setItem(CU,curId);
+  toast('✅ 已儲存「'+label+'」');
+}
+function autoSave(){
+  if(!curId) return;
+  var cases=getCases(); if(!cases[curId]) return;
+  var d=collect(); cases[curId].data=d; cases[curId].name=d.name||cases[curId].name;
+  cases[curId].updatedAt=new Date().toISOString(); putCases(cases);
+}
+function openCase(id){
+  var cases=getCases(); var c=cases[id]; if(!c) return;
+  curId=id; localStorage.setItem(CU,id); loadForm(c.data||{}); showTab('input');
+}
+function toggleClosed(id){
+  var cases=getCases(); if(!cases[id]) return;
+  cases[id].closed=!cases[id].closed; cases[id].updatedAt=new Date().toISOString();
+  putCases(cases); renderCases();
+  toast(cases[id].closed?'🔒 已標記結案':'🔓 已標記未結案');
+}
+function deleteCase(id){
+  if(!confirm('確定要刪除此案件？')) return;
+  var cases=getCases(); delete cases[id]; putCases(cases);
+  if(curId===id){ curId=null; clearForm(); }
+  renderCases(); toast('🗑 案件已刪除');
+}
+function confirmClear(){
+  if(!confirm('確定要清除所有輸入？')) return;
+  curId=null; localStorage.removeItem(CU); clearForm();
+}
+function renderCases(){
+  var cases=getCases();
+  var all=Object.values(cases).sort(function(a,b){ return new Date(b.updatedAt)-new Date(a.updatedAt); });
+  var open=all.filter(function(c){ return !c.closed; });
+  var closed=all.filter(function(c){ return c.closed; });
+  var ci=document.getElementById('cases-inner');
+  if(!ci) return;
+  if(all.length===0){ ci.innerHTML='<div class="empty"><div class="emico">📂</div>尚無案件，點擊「新建案件」開始</div>'; return; }
+  function renderList(arr){
+    return arr.map(function(c){
+      var badge=c.closed?'<span class="cbadge bclosed">🔒 結案</span>':'<span class="cbadge bopen">● 進行中</span>';
+      var closeBtn=c.closed
+        ?'<button class="btn bh btn-sm" onclick="toggleClosed(\''+c.id+'\')">🔓 未結案</button>'
+        :'<button class="btn bh btn-sm" onclick="toggleClosed(\''+c.id+'\')">🔒 結案</button>';
+      return '<div class="citem">'
+        +'<div class="cname">'+(c.name||'未命名')+badge+'</div>'
+        +'<div class="cmeta"><span>🗓 建立：'+fmtDT(c.createdAt)+'</span><span>✏️ 編輯：'+fmtDT(c.updatedAt)+'</span></div>'
+        +'<div class="cacts">'
+        +'<button class="btn bg btn-sm" onclick="openCase(\''+c.id+'\')">開啟</button>'
+        +closeBtn
+        +'<button class="btn br btn-sm" onclick="deleteCase(\''+c.id+'\')">刪除</button>'
+        +'</div></div>';
+    }).join('');
+  }
+  var html='';
+  if(open.length>0) html+='<div class="cslbl">🟢 未結案（'+open.length+'）</div><div class="clist">'+renderList(open)+'</div>';
+  if(closed.length>0) html+='<div class="cslbl">🔒 已結案（'+closed.length+'）</div><div class="clist">'+renderList(closed)+'</div>';
+  ci.innerHTML=html;
+}
+
+// ── PREVIEW ──
+function fmt(n){ var x=parseFloat(n)||0; return x>0?'NT$ '+x.toLocaleString():'—'; }
+function fd(s){ if(!s) return '—'; return s.replace(/-/g,'/'); }
+function buildPreview(){
+  var name=gv('f-name')||'（未填姓名）';
+  var plate=gv('f-plate'),aDate=gv('f-date');
+  var liabPct=gn('f-liab');
+  var today=new Date().toLocaleDateString('zh-TW');
+  var s1=sum(mR,'ma-'),s2=sum(eR,'ea-'),s3=sum(nR,'na-'),s4=sum(aR,'aa-');
+  var s5=gn('f5a'),s6=sum(pR,'pa-'),s7=gn('f7a'),s8=gn('f8a');
+  var grand=s1+s2+s3+s4+s5+s6+s7+s8;
+  var claimable=liabPct>0?Math.round(grand*liabPct/100):0;
+
+  function catTbody(label,total,items){
+    if(total<=0&&(!items||items.length===0)) return '';
+    var h='<tr class="pcat"><td class="pdt" style="background:#e8e0cc;"></td><td style="background:#e8e0cc;font-weight:700;color:#222;">'+label+'</td>'
+      +'<td class="pac" style="background:#e8e0cc;font-weight:700;">'+(total>0?'NT$ '+total.toLocaleString():'—')+'</td>'
+      +'<td class="pntc" style="background:#e8e0cc;"></td></tr>';
+    (items||[]).forEach(function(r){
+      var amt=parseFloat(r.amt)||0;
+      if(amt<=0&&!r.desc&&!r.date) return;
+      var desc=r.type?('['+r.type+']'+(r.desc?' '+r.desc:'')):r.desc||'';
+      h+='<tr class="psub"><td class="pdt">'+(r.date?fd(r.date):'')+'</td><td>'+desc+'</td>'
+        +'<td class="pac">'+(amt>0?'NT$ '+amt.toLocaleString():'—')+'</td>'
+        +'<td class="pntc">'+(r.note||'')+'</td></tr>';
+    });
+    return '<tbody class="pcg">'+h+'</tbody>';
+  }
+  function simTbody(label,total,note){
+    if(total<=0) return '';
+    return '<tbody class="pcg"><tr class="pcat"><td class="pdt" style="background:#e8e0cc;"></td><td style="background:#e8e0cc;font-weight:700;color:#222;">'+label+'</td>'
+      +'<td class="pac" style="background:#e8e0cc;font-weight:700;">'+fmt(total)+'</td>'
+      +'<td class="pntc" style="background:#e8e0cc;">'+(note||'')+'</td></tr></tbody>';
+  }
+
+  var mD=mR.map(function(id){return{date:gv('md-'+id),desc:gv('mm-'+id),amt:gv('ma-'+id),note:gv('mn-'+id)};});
+  var eD=eR.map(function(id){return{date:gv('ed-'+id),type:gv('et-'+id),amt:gv('ea-'+id),note:gv('en-'+id)};});
+  var nD=nR.map(function(id){return{date:gv('nd-'+id),desc:gv('nm-'+id),amt:gv('na-'+id),note:gv('nn-'+id)};});
+  var aD=aR.map(function(id){return{date:gv('ad-'+id),desc:gv('am-'+id),amt:gv('aa-'+id),note:gv('an-'+id)};});
+  var pD=pR.map(function(id){return{date:gv('pd-'+id),desc:gv('pm-'+id),amt:gv('pa-'+id),note:gv('pn-'+id)};});
+
+  var f5j=gv('f5j'),f5d=gv('f5d'),f5n=gv('f5n');
+  var f5l='未能工作請求'; if(f5j||f5d) f5l+='（'+f5j+'，無法工作'+f5d+'天）';
+  var f7p=gv('f7p'),f7b=gv('f7b'),f7n=gv('f7n');
+  var f7l='勞動力減損求償'; if(f7p||f7b) f7l+='（減損'+f7p+'%'+(f7b?'，'+f7b:'')+'）';
+
+  var tbody='';
+  tbody+=catTbody('醫療費用',s1,mD);
+  tbody+=catTbody('護送費用（救護車、計程車費）',s2,eD);
+  tbody+=catTbody('看護費用',s3,nD);
+  tbody+=catTbody('輔助用具',s4,aD);
+  tbody+=simTbody(f5l,s5,f5n);
+  tbody+=catTbody('財損求償',s6,pD);
+  tbody+=simTbody(f7l,s7,f7n);
+  tbody+=simTbody('精神慰撫請求'+(gv('f8d')?'：'+gv('f8d'):''),s8,gv('f8n'));
+
+  var metaItems=[{lbl:'事故日期',val:fd(aDate)}];
+  if(plate) metaItems.push({lbl:'車牌號碼',val:plate});
+  metaItems.push({lbl:'製表日期',val:today});
+  var metas=metaItems.map(function(m){return '<div class="pmeta"><b>'+m.lbl+'：</b>'+m.val+'</div>';}).join('');
+
+  var liabTr='';
+  if(liabPct>0&&liabPct<100){
+    liabTr='<tbody><tr style="background:#e8f5ee!important;">'
+      +'<td class="pdt" style="background:#e8f5ee;"></td>'
+      +'<td style="background:#e8f5ee;font-size:9.5px;color:#2a7a4f;">⚖ 對方責任比例 '+liabPct+'%，可請求金額（NT$ '+grand.toLocaleString()+' × '+liabPct+'%）</td>'
+      +'<td class="pac" style="background:#e8f5ee;color:#2a7a4f;font-weight:700;">NT$ '+claimable.toLocaleString()+'</td>'
+      +'<td class="pntc" style="background:#e8f5ee;"></td>'
+      +'</tr></tbody>';
+  }
+
+  var inner=document.getElementById('pdf-inner');
+  if(!inner) return;
+  inner.innerHTML=
+    '<div class="ptblk"><div class="ptit">'+name+' 車禍事故求償明細</div><div class="pmetas">'+metas+'</div></div>'
+    +'<table class="ptbl">'
+    +'<thead><tr><th class="pdt">日期</th><th>項目內容</th><th class="pac">金額</th><th class="pntc">備註</th></tr></thead>'
+    +tbody
+    +'<tbody><tr class="ptot">'
+    +'<td class="pdt" style="text-align:center;font-size:11px;">總計</td>'
+    +'<td style="font-size:9px;font-weight:400;color:#ccc;">依民法第184條Ⅱ、第191-2、193條第1項、第195條第1項<br>依據侵權行為損害賠償之法律關係，求償上列金額總計如右</td>'
+    +'<td class="pac" style="font-size:13px;">NT$ '+grand.toLocaleString()+'</td>'
+    +'<td class="pntc"></td></tr></tbody>'
+    +liabTr
+    +'</table>'
+    +'<div class="pfoot">依民法第217條：被害人與有過失，過失相抵；比例分攤原則</div>';
+}
+
+// ── PDF ──
+function dlPDF(){
+  buildPreview();
+  var name=gv('f-name')||'車禍求償明細';
+  var fn=name+'_車禍求償明細_'+new Date().toISOString().slice(0,10)+'.pdf';
+  toast('⏳ 正在產生 PDF…');
+  html2pdf().set({
+    margin:0,filename:fn,
+    image:{type:'jpeg',quality:0.97},
+    html2canvas:{scale:2,useCORS:true,letterRendering:true},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['css','avoid-all'],avoid:['.pcg']}
+  }).from(document.getElementById('pdf-wrap')).save()
+    .then(function(){ toast('✅ PDF 已下載完成！'); });
+}
+
+// ── TOAST ──
+function toast(msg,err){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.toggle('terr',!!err); el.classList.add('on');
+  setTimeout(function(){ el.classList.remove('on'); },2800);
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded',function(){
+  var lastId=localStorage.getItem(CU);
+  if(lastId){
+    var cases=getCases(); var c=cases[lastId];
+    if(c){ curId=lastId; loadForm(c.data||{}); toast('📂 已載入：'+(c.name||'未命名')); }
+  }
+  showTab('input');
+});
+</script>
+</body>
+</html>
